@@ -1,0 +1,216 @@
+.stage {
+  position: relative;
+  height: 100dvh;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+
+/* En reposo la hoja no lleva transform ni preserve-3d: el texto queda nítido. */
+.sheet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: max(0px, (100% - 1100px) / 2);
+  width: min(100%, 1100px);
+  z-index: 1;
+}
+
+.sheet--top {
+  z-index: 2;
+}
+
+.sheet__front {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  background: var(--paper);
+}
+
+.sheet__front:focus-visible {
+  outline-offset: -3px;
+}
+
+.sheet--top .paper > * {
+  opacity: var(--ink-opacity, 1);
+}
+
+.sheet--top .headline {
+  opacity: var(--title-opacity, 1);
+}
+
+.fold {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: max(0px, (100% - 1100px) / 2);
+  width: min(100%, 1100px);
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.corners {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: max(0px, (100% - 1100px) / 2);
+  width: min(100%, 1100px);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Esquinas invisibles: se pueden tocar o arrastrar para pasar la hoja. */
+.corner {
+  width: 4rem;
+  height: 4rem;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+
+.corner:active {
+  cursor: grabbing;
+}
+
+/* Solo se marca al recorrer la página con el teclado. */
+.corner:focus-visible {
+  outline-offset: -3px;
+}
+
+.corner--next {
+  margin-left: auto;
+}
+
+/* Costados: solo en pantallas anchas con mouse. En táctil chocarían con el gesto "atrás". */
+.side {
+  display: none;
+}
+
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  .side {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    bottom: 0;
+    width: 2.5rem;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .side:active {
+    cursor: grabbing;
+  }
+
+  .side--previous {
+    left: max(0px, (100% - 1100px) / 2);
+  }
+
+  .side--next {
+    right: calc(max(0px, (100% - 1100px) / 2) + var(--scrollbar, 0px));
+  }
+
+  /* Deja libre la barra de desplazamiento. */
+  .corner--next {
+    margin-right: var(--scrollbar, 0px);
+  }
+
+  /* El margen de la hoja es tan ancho como la zona de agarre: no tapa el contenido. */
+  .sheet .paper {
+    padding-inline: 2.5rem;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+h1:focus,
+main:focus {
+  outline: none;
+}
+
+/* Botón de música, redondo y flotante abajo a la derecha. Queda por encima de la
+   esquina que pasa la hoja, para no taparla. */
+.music-button {
+  position: fixed;
+  z-index: 7;
+  right: calc(0.75rem + var(--scrollbar, 0px));
+  bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  /* Con el dedo se necesita al menos 44px. */
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--noir);
+  cursor: pointer;
+}
+
+/* Sonando: se invierten los colores. */
+.music-button--playing {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--paper);
+}
+
+.music-button__hint {
+  display: none;
+  position: absolute;
+  right: calc(100% + 0.5rem);
+  padding: 0.25rem 0.625rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  font-family: var(--font-typewriter);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .music-button {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .music-button:hover .music-button__hint,
+  .music-button:focus-visible .music-button__hint {
+    display: block;
+  }
+}
+
+/* Lugar para que el pie de cada página no quede debajo del botón. */
+.paper > main {
+  padding-bottom: 3.5rem;
+}
+
+.paper > footer {
+  margin-top: auto;
+}
+
+/* Si el margen oscuro alcanza para el botón, va en la esquina misma. */
+@media (min-width: 96rem) {
+  .music-button {
+    bottom: 1rem;
+  }
+}

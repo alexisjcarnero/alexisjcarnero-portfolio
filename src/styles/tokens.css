@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+/* Solo grises neutros (R = G = B). */
+:root {
+  --noir: #0b0b0b;
+  --paper: #ebebeb;
+  --paper-shade: #d4d4d4;
+  --ink: #1c1c1c;
+  --ink-soft: #4a4a4a;
+  --rule: #1a1a1a;
+}
+
+@theme inline {
+  /* Quita la paleta de color de Tailwind: no hay utilidades fuera de la escala. */
+  --color-*: initial;
+  --color-noir: var(--noir);
+  --color-paper: var(--paper);
+  --color-paper-shade: var(--paper-shade);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+
+  --font-masthead: 'UnifrakturCook', serif;
+  --font-headline: 'Playfair Display', Georgia, serif;
+  --font-body: 'Old Standard TT', Georgia, serif;
+  --font-typewriter: 'Special Elite', 'Courier New', monospace;
+}
+
+@layer base {
+  body {
+    background: var(--noir);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1.0625rem; /* 17 px */
+    line-height: 1.55;
+  }
+
+  /*
+   * Sin márgenes a los lados, las barras del navegador toman el color del papel
+   * (Safari usa el fondo del body) y la hoja parece llegar hasta los bordes.
+   */
+  @media (max-width: 1100px) {
+    body {
+      background: var(--paper);
+    }
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
