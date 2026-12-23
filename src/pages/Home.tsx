@@ -29,9 +29,18 @@ export default function Home() {
             {home.profile.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
-            <Link className="inline-block font-typewriter text-sm underline" to="/sobre-mi">
-              {home.aboutLink}
-            </Link>
+            <p className="flex flex-wrap gap-x-6">
+              <Link className="font-typewriter text-sm underline" to="/sobre-mi">
+                {home.aboutLink}
+              </Link>
+              <a
+                className="font-typewriter text-sm underline"
+                href={home.cv.href}
+                download={home.cv.download}
+              >
+                {home.cv.label}
+              </a>
+            </p>
           </div>
         </aside>
       </div>

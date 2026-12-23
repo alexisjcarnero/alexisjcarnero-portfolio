@@ -119,6 +119,8 @@ test('llega a un ancla desde otra página y dentro de la misma', async ({ page }
     front(page, 'career').evaluate(
       (element) => element.querySelector<HTMLElement>('#proyectos')!.offsetTop +
         element.querySelector<HTMLElement>('.paper')!.offsetTop -
+        // El ancla queda justo debajo del índice fijo.
+        element.querySelector<HTMLElement>('.index-bar')!.offsetHeight -
         element.scrollTop,
     )
 
@@ -150,6 +152,101 @@ test('la hoja saliente conserva su scroll', async ({ page }) => {
   await expect(sheets(page)).toHaveCount(2)
   expect(await front(page, 'career').evaluate((element) => element.scrollTop)).toBe(500)
   await settled(page, SKILLS)
+})
+
+test('Atrás y Adelante recuperan la posición de cada página', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/trayectoria')
+  await expect(h1(page, 'Trayectoria')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  const top = (key: string) => front(page, key).evaluate((element) => element.scrollTop)
+  await front(page, 'career').evaluate((element) => (element.scrollTop = 900))
+
+  await index(page, 'Habilidades').click()
+  await settled(page, SKILLS)
+  expect(await top('skills')).toBe(0)
+  await front(page, 'skills').evaluate((element) => (element.scrollTop = 300))
+
+  await page.goBack()
+  await settled(page, 'Trayectoria')
+  expect(await top('career')).toBe(900)
+  await page.goForward()
+  await settled(page, SKILLS)
+  expect(await top('skills')).toBe(300)
+})
+
+test('el índice queda fijo arriba al desplazarse', async ({ page }) => {
+  for (const [width, height] of [[320, 640], [390, 700], [1280, 700]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/trayectoria')
+    await expect(h1(page, 'Trayectoria')).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    await front(page, 'career').evaluate((element) => (element.scrollTop = 900))
+    const bar = page.locator('.index-bar')
+    await expect(bar).toHaveAttribute('data-stuck', 'true')
+    const box = (await bar.boundingBox())!
+    expect(box.y).toBeCloseTo(0, 0)
+    // Una sola línea y sin recortes.
+    expect(box.height).toBeLessThan(60)
+    const last = (await index(page, 'Contáctame').boundingBox())!
+    expect(last.x + last.width).toBeLessThanOrEqual(width)
+  }
+  await index(page, 'Contáctame').click()
+  await settled(page, CONTACT)
+})
+
+test('la sección del índice se resalta al pasar el mouse', async ({ page }) => {
+  await page.goto('/')
+  const link = index(page, 'Trayectoria')
+  await expect(link).toHaveCSS('color', 'rgb(28, 28, 28)')
+  await link.hover()
+  await expect(link).toHaveCSS('background-color', 'rgb(28, 28, 28)')
+  await expect(link).toHaveCSS('color', 'rgb(235, 235, 235)')
+  await page.mouse.move(0, 0)
+  await expect(link).toHaveCSS('color', 'rgb(28, 28, 28)')
+})
+
+test('el encabezado no cambia de alto cuando llegan las tipografías', async ({ page, browserName }) => {
+  // El reloj fijo muestra la fecha más larga posible.
+  await page.clock.setFixedTime(new Date('2026-09-23T12:00:00'))
+  const mainTop = () =>
+    page.locator('.paper > main').evaluate((element) => (element as HTMLElement).offsetTop)
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 700 })
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    await page.route(/\.woff2/, async (route) => {
+      await gate
+      await route.continue()
+    })
+    await page.goto('/trayectoria', { waitUntil: 'commit' })
+    await expect(page.locator('.paper > main')).toBeAttached()
+    const before = await mainTop()
+    release()
+    await page.evaluate(() => document.fonts.ready)
+    expect(await mainTop(), `${browserName} ${width}`).toBe(before)
+    const clipped = await page
+      .locator('.masthead__date, .masthead__name')
+      .evaluateAll((rows) => rows.map((row) => row.scrollWidth - row.clientWidth))
+    expect(clipped).toEqual([0, 0])
+    await page.unroute(/\.woff2/)
+  }
+})
+
+test('un enlace debajo de la esquina se abre en vez de pasar la hoja', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/')
+  await expect(h1(page, HOME)).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  // Se lleva un enlace del contenido hasta el centro de la esquina.
+  await front(page, 'home').evaluate((element) => {
+    const link = [...element.querySelectorAll('a')].find((a) => a.textContent === 'Ver los clasificados')!
+    link.style.cssText = 'position: fixed; right: 20px; bottom: 20px; z-index: 1'
+  })
+  const corner = (await page.getByRole('link', { name: /Siguiente/ }).boundingBox())!
+  await page.mouse.click(corner.x + corner.width / 2, corner.y + corner.height / 2)
+  await settled(page, SKILLS)
+  await expect(page).toHaveURL(/habilidades$/)
 })
 
 test('la rueda sobre el margen desplaza la hoja', async ({ page }) => {

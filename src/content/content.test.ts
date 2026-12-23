@@ -10,12 +10,13 @@ describe('contenido', () => {
   })
 
   it('no muestra enlaces vacíos', () => {
-    const { contact, career } = getContent()
+    const { contact, career, home } = getContent()
     const links = [
-      ...contact.links,
+      ...contact.links.filter((link) => !link.download),
       ...career.jobs.flatMap((job) => job.links ?? []),
       ...career.cases.flatMap((study) => study.links ?? []),
     ]
     for (const link of links) expect(link.href).toMatch(/^(https:\/\/|mailto:)./)
+    expect(contact.links).toContain(home.cv)
   })
 })

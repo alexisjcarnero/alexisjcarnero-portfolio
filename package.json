@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "photo": "node scripts/halftone.mjs",
-    "cover": "node scripts/cover.mjs"
+    "cover": "node scripts/cover.mjs",
+    "og": "node scripts/og.mjs"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.1",

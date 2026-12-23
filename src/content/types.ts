@@ -46,6 +46,8 @@ export interface Content {
 export interface Link {
   label: string
   href: string
+  /** Nombre con el que se guarda, si el enlace es una descarga. */
+  download?: string
 }
 
 export interface Job {
@@ -92,6 +94,7 @@ export interface HomeContent {
   profile: string[]
   /** Enlace a "Sobre mí" desde el adelanto de la portada. */
   aboutLink: string
+  cv: Link
   notes: { title: string; summary: string; link: { to: string; label: string } }[]
 }
 

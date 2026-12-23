@@ -4,16 +4,22 @@
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
+// El primer ancho es el archivo principal; los demás se guardan como "nombre-ancho".
+// Al cambiarlos, actualiza también src/photos.ts.
 const PHOTOS = [
-  { name: 'portada', width: 1016 },
-  { name: 'sierras', width: 800 },
-  { name: 'guitarra', width: 800 },
-  { name: 'contactenos', width: 1000 },
+  { name: 'portada', widths: [1016, 720] },
+  { name: 'sierras', widths: [640, 480] },
+  { name: 'guitarra', widths: [800, 480] },
+  { name: 'contactenos', widths: [1000, 640] },
 ]
 
-for (const { name, width } of PHOTOS) {
+const files = PHOTOS.flatMap(({ name, widths }) =>
+  widths.map((width, index) => ({ name, width, file: index === 0 ? name : `${name}-${width}` })),
+)
+
+for (const { name, width, file } of files) {
   const source = fileURLToPath(new URL(`../../${name}.jpg`, import.meta.url))
-  const output = fileURLToPath(new URL(`../src/assets/${name}.webp`, import.meta.url))
+  const output = fileURLToPath(new URL(`../src/assets/${file}.webp`, import.meta.url))
   // Al guardar, sharp descarta los metadatos (fecha y ubicación incluidas).
   await sharp(source)
     .rotate()
@@ -22,7 +28,7 @@ for (const { name, width } of PHOTOS) {
     .normalise()
     .linear(1.12, -14)
     .sharpen({ sigma: 1.2 })
-    .webp({ quality: 78 })
+    .webp({ quality: 70, effort: 6 })
     .toFile(output)
   console.log(`Foto generada en ${output}`)
 }

@@ -1,7 +1,7 @@
 import type { MotionValue } from 'motion/react'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { PageKey } from '../content/types'
-import { scrollSheetTo } from './scroll'
+import { scrollPositions, scrollSheetTo } from './scroll'
 import type { Direction } from './turnReducer'
 
 export type SheetRole = 'idle' | 'outgoing' | 'incoming'
@@ -16,11 +16,13 @@ interface SheetProps {
   /** Solo la hoja de la ruta actual recibe el ancla. */
   hash?: string
   locationKey?: string
+  /** Se llegó con Atrás o Adelante: se recupera la posición en vez de ir al ancla. */
+  restoreScroll: boolean
   children: ReactNode
 }
 
 export function Sheet(props: SheetProps) {
-  const { page, label, role, direction, reducedMotion, progress, hash, locationKey } = props
+  const { page, label, role, direction, reducedMotion, progress, hash, locationKey, restoreScroll } = props
   const sheet = useRef<HTMLDivElement>(null)
   const front = useRef<HTMLDivElement>(null)
 
@@ -46,7 +48,16 @@ export function Sheet(props: SheetProps) {
 
   useLayoutEffect(() => {
     const container = front.current
-    if (!container || !hash) return
+    if (!container || !locationKey) return
+    const save = () => {
+      scrollPositions.set(locationKey, container.scrollTop)
+    }
+    const saved = restoreScroll ? scrollPositions.get(locationKey) : undefined
+    if (saved !== undefined) {
+      container.scrollTop = saved
+      return save
+    }
+    if (!hash) return save
     const scroll = () => {
       const target = document.getElementById(decodeURIComponent(hash.slice(1)))
       if (target && container.contains(target)) scrollSheetTo(container, target)
@@ -54,7 +65,8 @@ export function Sheet(props: SheetProps) {
     scroll()
     // Las tipografías pueden mover el ancla si todavía se están cargando.
     if (document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(scroll)
-  }, [hash, locationKey])
+    return save
+  }, [hash, locationKey, restoreScroll])
 
   return (
     <div

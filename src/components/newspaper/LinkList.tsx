@@ -11,6 +11,7 @@ export function LinkList({ links, className = '' }: { links: Link[]; className?:
             <a
               className="underline wrap-break-word"
               href={link.href}
+              download={link.download}
               target={external ? '_blank' : undefined}
               rel={external ? 'noreferrer' : undefined}
             >

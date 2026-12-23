@@ -18,7 +18,14 @@ const address = atob('YWxleGlzamNhcm5lcm9AZ21haWwuY29t')
 
 export const email: Link = { label: address, href: `mailto:${address}` }
 
-export const profiles: Link[] = [email, instagram, linkedin, github].filter((link) => link.href)
+/** Versión pública, sin teléfono. El archivo está en `public/`. */
+export const cv: Link = {
+  label: 'Descargar el expediente completo (CV, PDF)',
+  href: '/alexis-carnero-cv.pdf',
+  download: 'Alexis-Carnero-CV.pdf',
+}
+
+export const profiles: Link[] = [cv, email, instagram, linkedin, github].filter((link) => link.href)
 
 /** Trabajo de GISSIC presentado en el CoNaIISI 2025. */
 export const conaiisi: Link[] = [

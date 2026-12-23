@@ -1,4 +1,4 @@
-import cover from '../../assets/portada.webp'
+import { photos } from '../../photos'
 
 interface CoverStoryProps {
   kicker: string
@@ -12,7 +12,7 @@ export function CoverStory({ kicker, title, alt, banner }: CoverStoryProps) {
   return (
     <div>
       <div className="cover">
-        <img className="block w-full" src={cover} alt={alt} width={1016} height={1170} />
+        <img className="block w-full" {...photos.cover} alt={alt} fetchPriority="high" />
         {/* El h1 recibe el foco al terminar el giro. */}
         <h1 tabIndex={-1} className="headline cover__title">
           <span className="cover__kicker">{kicker}</span>{' '}

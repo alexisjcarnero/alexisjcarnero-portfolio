@@ -135,7 +135,7 @@
   .cover-layout {
     --cover-reserve: 270px;
     grid-template-columns:
-      clamp(320px, calc((100svh - var(--cover-reserve)) * 1016 / 1170), 66%)
+      clamp(320px, calc((100svh - var(--cover-reserve) - var(--touch-reserve, 0px)) * 1016 / 1170), 66%)
       minmax(0, 1fr);
   }
 

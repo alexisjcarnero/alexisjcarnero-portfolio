@@ -1,15 +1,20 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
-import { NEWSPAPER_NAME } from './src/content/site.ts'
+import { NEWSPAPER_NAME, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from './src/content/site.ts'
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     {
-      name: 'newspaper-name',
-      transformIndexHtml: (html) => html.replaceAll('%NEWSPAPER_NAME%', NEWSPAPER_NAME),
+      name: 'site-data',
+      transformIndexHtml: (html) =>
+        html
+          .replaceAll('%NEWSPAPER_NAME%', NEWSPAPER_NAME)
+          .replaceAll('%SITE_TITLE%', SITE_TITLE)
+          .replaceAll('%SITE_DESCRIPTION%', SITE_DESCRIPTION)
+          .replaceAll('%SITE_URL%', SITE_URL),
     },
   ],
   test: {

@@ -1,4 +1,5 @@
 import type { HomeContent } from '../types'
+import { cv } from './links'
 
 export const home: HomeContent = {
   kicker: 'Alexis Carnero:',
@@ -6,7 +7,7 @@ export const home: HomeContent = {
   author: 'De la redacción de Policiales',
   authorDetail: 'Córdoba, Argentina',
   photoAlt: 'Alexis Carnero sentado en un banco junto a la escultura de un extraterrestre',
-  banner: 'Alexis Carnero, fotografiado en compañías sospechosas',
+  banner: 'Desarrollador Fullstack, en compañías sospechosas',
   profileTitle: 'El prontuario',
   profile: [
     'El sospechoso, identificado como Alexis Jesús Carnero, es conocido por estudiar Ingeniería en Sistemas de Información en la Universidad Tecnológica Nacional, donde se estaría por recibir próximamente. Ya terminó de cursar: solo le falta el Proyecto Final.',
@@ -16,6 +17,7 @@ export const home: HomeContent = {
     'La fotografía que acompaña esta nota fue tomada de noche. Su acompañante se negó a hacer declaraciones.',
   ],
   aboutLink: 'Seguir leyendo',
+  cv,
   notes: [
     {
       title: 'Experiencia',

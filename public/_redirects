@@ -1,2 +1,6 @@
-# Todas las rutas las resuelve la aplicacion.
-/*    /index.html    200
+# Las rutas conocidas las resuelve la aplicacion; el resto muestra la pagina de error con codigo 404.
+/sobre-mi      /index.html  200
+/trayectoria   /index.html  200
+/habilidades   /index.html  200
+/contacto      /index.html  200
+/*             /index.html  404

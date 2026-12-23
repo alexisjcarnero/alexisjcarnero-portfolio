@@ -8,7 +8,8 @@ const SOURCE = fileURLToPath(new URL('../../serio.jpg', import.meta.url))
 const [pitch = '4', name = 'retrato'] = process.argv.slice(2)
 const OUTPUT = fileURLToPath(new URL(`../src/assets/${name}.webp`, import.meta.url))
 
-const SIZE = 760 // el doble del ancho máximo en pantalla
+const SIZE = 760 // tamaño al que se dibuja la trama
+const WIDTH = 520 // ancho del archivo: el doble del que ocupa en pantalla
 const PITCH = Number(pitch) // distancia entre puntos, en px de la salida
 const ANGLE = Math.PI / 4
 const PAPER = 235
@@ -71,6 +72,7 @@ for (let y = 0; y < SIZE; y++) {
 }
 
 await sharp(output, { raw: { width: SIZE, height: SIZE, channels: 1 } })
-  .webp({ quality: 82 })
+  .resize(WIDTH)
+  .webp({ quality: 74, effort: 6 })
   .toFile(OUTPUT)
 console.log(`Retrato generado en ${OUTPUT}`)

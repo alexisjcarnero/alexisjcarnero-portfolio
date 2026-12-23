@@ -1,8 +1,8 @@
-import photo from '../assets/contactenos.webp'
 import { Headline } from '../components/newspaper/Headline'
 import { ProfileList } from '../components/newspaper/ProfileList'
 import { Rule } from '../components/newspaper/Rule'
 import { getContent } from '../content'
+import { photos } from '../photos'
 
 export default function Contact() {
   const { contact, titles } = getContent()
@@ -15,10 +15,9 @@ export default function Contact() {
         <figure>
           <img
             className="block w-full border border-rule"
-            src={photo}
+            {...photos.contact}
             alt={contact.photo.alt}
-            width={1000}
-            height={635}
+            decoding="async"
           />
           <figcaption className="mt-1 text-center text-sm italic">{contact.photo.caption}</figcaption>
         </figure>

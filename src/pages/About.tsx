@@ -1,17 +1,16 @@
-import guitar from '../assets/guitarra.webp'
-import sierras from '../assets/sierras.webp'
 import { DropCap } from '../components/newspaper/DropCap'
 import { HalftonePhoto } from '../components/newspaper/HalftonePhoto'
 import { Headline } from '../components/newspaper/Headline'
 import { Rule } from '../components/newspaper/Rule'
 import { getContent } from '../content'
+import { photos } from '../photos'
 
 export default function About() {
   const { about, titles } = getContent()
   const [lead, ...body] = about.paragraphs
   const evidence = [
-    { src: sierras, ...about.sierras },
-    { src: guitar, ...about.guitar },
+    { image: photos.sierras, ...about.sierras },
+    { image: photos.guitar, ...about.guitar },
   ]
 
   return (
@@ -39,13 +38,12 @@ export default function About() {
         </div>
         <div className="grid items-start gap-4 sm:grid-cols-2">
           {evidence.map((photo) => (
-            <figure key={photo.src} className="mx-auto w-full max-w-[420px]">
+            <figure key={photo.alt} className="mx-auto w-full max-w-[420px]">
               <img
                 className="block w-full border border-rule"
-                src={photo.src}
+                {...photo.image}
                 alt={photo.alt}
-                width={800}
-                height={1067}
+                decoding="async"
               />
               <figcaption className="mt-1 text-center text-sm italic">{photo.caption}</figcaption>
             </figure>

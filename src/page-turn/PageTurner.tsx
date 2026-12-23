@@ -1,6 +1,6 @@
 import { animate, useMotionValue, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef } from 'react'
-import { matchPath, useLocation, useNavigate } from 'react-router'
+import { matchPath, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { NoirBackground } from '../components/noir/NoirBackground'
 import { Rain } from '../components/noir/Rain'
 import { Masthead } from '../components/newspaper/Masthead'
@@ -10,6 +10,7 @@ import { getContent } from '../content'
 import { NEWSPAPER_NAME } from '../content/site'
 import type { PageKey } from '../content/types'
 import NotFound from '../pages/NotFound'
+import { preloadPhotos } from '../photos'
 import { routes } from '../routes'
 import { clampCorner, cornerPath, type Grip } from './fold'
 import { FoldOverlay } from './FoldOverlay'
@@ -31,6 +32,7 @@ export function PageTurner() {
   const { ui, titles } = getContent()
   const location = useLocation()
   const navigate = useNavigate()
+  const navigationType = useNavigationType()
   const reducedMotion = useReducedMotion() ?? false
   const progress = useMotionValue(0)
   const corner = useMotionValue<Grip>({ x: 0, y: 0 })
@@ -183,6 +185,24 @@ export function PageTurner() {
     return () => window.removeEventListener('resize', measure)
   }, [status, target, activeFront])
 
+  // Con la primera página ya cargada, se preparan las fotos de las demás: primero las cercanas.
+  const first = useRef(index)
+  useEffect(() => {
+    let timer: number | undefined
+    const start = () => {
+      const distance = (route: (typeof routes)[number]) =>
+        Math.abs(routes.indexOf(route) - Math.max(0, first.current))
+      const pages = [...routes].sort((a, b) => distance(a) - distance(b)).map((route) => route.id)
+      timer = window.setTimeout(() => void preloadPhotos(pages), 300)
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => {
+      window.removeEventListener('load', start)
+      window.clearTimeout(timer)
+    }
+  }, [])
+
   // En escritorio también se puede pasar la hoja desde todo el costado.
   const sideZone = (step: 1 | -1) => {
     const route = step === 1 ? next : previous
@@ -250,6 +270,7 @@ export function PageTurner() {
               progress={progress}
               hash={isCurrent ? location.hash : undefined}
               locationKey={isCurrent ? location.key : undefined}
+              restoreScroll={navigationType === 'POP'}
             >
               <div className="paper">
                 <Masthead page={page} />
@@ -271,7 +292,7 @@ export function PageTurner() {
         {sideZone(-1)}
         {sideZone(1)}
 
-        <nav className="corners" aria-label={ui.pagesLabel}>
+        <nav className="corners" aria-label={ui.pagesLabel} data-turning={status !== 'idle' || undefined}>
           {previous && <PageCorner side="previous" to={previous.path} {...cornerDrag(-1)} />}
           {next && <PageCorner side="next" to={next.path} {...cornerDrag(1)} />}
         </nav>

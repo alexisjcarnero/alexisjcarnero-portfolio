@@ -67,8 +67,94 @@
   position: fixed;
 }
 
-.paper .grid p:not(.text-center, .italic),
-.paper .grid dd {
-  text-align: justify;
-  hyphens: auto;
+/* En columnas angostas de teléfono, justificar deja huecos entre las palabras. */
+@media (min-width: 48rem) {
+  .paper .grid p:not(.text-center, .italic),
+  .paper .grid dd {
+    text-align: justify;
+    hyphens: auto;
+  }
+}
+
+/* En una línea aunque la tipografía no haya cargado: si no, el contenido salta. */
+.masthead__date,
+.masthead__name {
+  overflow-x: clip;
+  white-space: nowrap;
+}
+
+/* Entra hasta la fecha más larga ("miércoles, 23 de septiembre de 2026") en 320 px. */
+@media (max-width: 39.99rem) {
+  .masthead__date {
+    font-size: min(0.75rem, 2.9vw);
+    line-height: 1rem;
+  }
+}
+
+/* Índice: queda fijo arriba al desplazar la hoja, y gira con ella. */
+.index-bar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+}
+
+.index-bar[data-stuck] {
+  background: var(--paper);
+}
+
+.index-bar__link {
+  display: flex;
+  align-items: center;
+  min-height: 1.625rem;
+  padding-inline: clamp(0.125rem, 1vw, 0.5rem);
+  /* Las cinco secciones entran en una línea desde 320 px. */
+  font-size: clamp(0.6875rem, 3.5vw, 0.9375rem);
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .index-bar__link {
+    font-size: 1rem;
+    text-transform: uppercase;
+  }
+}
+
+/* Al pasar el mouse, la sección se entinta: letras de papel sobre negro. */
+@media (hover: hover) and (pointer: fine) {
+  .index-bar__link {
+    transition:
+      background-color 0.15s ease-out,
+      color 0.15s ease-out;
+  }
+
+  .index-bar__link:hover {
+    background: var(--ink);
+    color: var(--paper);
+    /* El trazo oscuro del papel afinaría las letras claras. */
+    -webkit-text-stroke: 0;
+  }
+}
+
+/* Enlaces cómodos de tocar: 24 px con mouse y 44 px con el dedo. */
+.paper > main a {
+  display: inline-block;
+  max-width: 100%;
+  padding-block: 0.25rem;
+  /* Al recorrer con el teclado, el índice fijo no tapa el enlace enfocado. */
+  scroll-margin-top: 4rem;
+}
+
+@media (pointer: coarse) {
+  .index-bar__link {
+    min-height: 2.75rem;
+  }
+
+  .paper > main a {
+    padding-block: 0.75rem;
+  }
+
+  /* El índice es más alto: la foto de tapa cede ese espacio. */
+  .cover-layout {
+    --touch-reserve: 20px;
+  }
 }
