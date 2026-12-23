@@ -76,7 +76,7 @@ export function Sheet(props: SheetProps) {
       data-role={role}
       inert={role === 'outgoing'}
     >
-      <div ref={front} className="sheet__front" tabIndex={0} role="region" aria-label={label}>
+      <div ref={front} className="sheet__front" tabIndex={0} role="group" aria-label={label}>
         {props.children}
       </div>
     </div>
