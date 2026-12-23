@@ -1,3 +1,4 @@
+import { PencilCircle } from './PencilCircle'
 import type { Link } from '../../content/types'
 
 /** Enlaces externos; los de correo se abren en la aplicación de correo. */
@@ -16,6 +17,7 @@ export function LinkList({ links, className = '' }: { links: Link[]; className?:
               rel={external ? 'noreferrer' : undefined}
             >
               {link.label}
+              <PencilCircle />
             </a>
           </li>
         )

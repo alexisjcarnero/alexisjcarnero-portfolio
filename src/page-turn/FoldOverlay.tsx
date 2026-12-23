@@ -7,19 +7,21 @@ const toPoints = (polygon: Point[]) => polygon.map((p) => `${p.x},${p.y}`).join(
 interface FoldOverlayProps {
   stage: RefObject<HTMLDivElement | null>
   corner: MotionValue<Grip>
+  /** La hoja que se dobla, dentro de `stage`. */
+  sheetSelector?: string
 }
 
 /**
  * Recorta la hoja que se está pasando y dibuja su reverso y las sombras.
  * Todo es 2D: el texto no se deforma ni pierde nitidez.
  */
-export function FoldOverlay({ stage, corner }: FoldOverlayProps) {
+export function FoldOverlay({ stage, corner, sheetSelector = '.sheet--top' }: FoldOverlayProps) {
   const svg = useRef<SVGSVGElement>(null)
   const id = useId()
 
   useLayoutEffect(() => {
     const overlay = svg.current
-    const sheet = stage.current?.querySelector<HTMLElement>('.sheet--top')
+    const sheet = stage.current?.querySelector<HTMLElement>(sheetSelector)
     if (!overlay || !sheet) return
     const part = <T extends Element>(name: string) => overlay.querySelector<T>(`[data-part="${name}"]`)!
 
@@ -67,9 +69,11 @@ export function FoldOverlay({ stage, corner }: FoldOverlayProps) {
       aim('cast-gradient', Math.max(1, Math.min(distance / 2, 140)), 1)
       aim('flap-gradient', Math.max(1, distance / 2), -1)
 
-      // El reverso se desvanece al final para que no desaparezca de golpe.
+      // El reverso se desvanece al final para que no desaparezca de golpe. Si la hoja ocupa
+      // todo el ancho, sale solo de la pantalla: sin transparencia, el giro es más liviano.
       const turned = (width - point.x) / (2 * width)
-      part<SVGGElement>('back').style.opacity = String(Math.max(0, Math.min(1, (1 - turned) * 4)))
+      const fade = sheet.offsetLeft > 0 ? Math.max(0, Math.min(1, (1 - turned) * 4)) : 1
+      part<SVGGElement>('back').style.opacity = String(fade)
     }
 
     paint(corner.get())
@@ -80,7 +84,7 @@ export function FoldOverlay({ stage, corner }: FoldOverlayProps) {
       sheet.style.removeProperty('--ink-opacity')
       sheet.style.removeProperty('--title-opacity')
     }
-  }, [stage, corner])
+  }, [stage, corner, sheetSelector])
 
   return (
     <svg ref={svg} className="fold" aria-hidden="true">

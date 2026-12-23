@@ -1,5 +1,5 @@
 import { animate, useMotionValue, useReducedMotion } from 'motion/react'
-import { useCallback, useEffect, useLayoutEffect, useReducer, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { matchPath, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { NoirBackground } from '../components/noir/NoirBackground'
 import { Rain } from '../components/noir/Rain'
@@ -7,7 +7,7 @@ import { Masthead } from '../components/newspaper/Masthead'
 import { PageCorner } from '../components/newspaper/PageCorner'
 import { MusicButton } from '../components/music/MusicButton'
 import { getContent } from '../content'
-import { NEWSPAPER_NAME } from '../content/site'
+import { NEWSPAPER_NAME, SITE_TITLE } from '../content/site'
 import type { PageKey } from '../content/types'
 import NotFound from '../pages/NotFound'
 import { preloadPhotos } from '../photos'
@@ -19,6 +19,7 @@ import { Sheet, type SheetRole } from './Sheet'
 import { initTurn, turnReducer } from './turnReducer'
 import { useCornerDrag, type Drag } from './useCornerDrag'
 import { isEditable, usePageGestures } from './usePageGestures'
+import { WarmUpFold } from './WarmUpFold'
 
 const TURN = { duration: 0.9, ease: [0.45, 0.05, 0.25, 1] as const }
 const RELEASE = { duration: 0.45, ease: 'easeOut' as const }
@@ -87,7 +88,8 @@ export function PageTurner() {
   const title = titleOf(target)
   useEffect(() => {
     if (status !== 'idle') return
-    document.title = `${title} · ${NEWSPAPER_NAME}`
+    // La portada lleva el nombre y el oficio: es lo que muestran los buscadores.
+    document.title = target === 'home' ? SITE_TITLE : `${title} · ${NEWSPAPER_NAME}`
     if (shown.current === target) return
     shown.current = target
     const front = activeFront()
@@ -185,7 +187,10 @@ export function PageTurner() {
     return () => window.removeEventListener('resize', measure)
   }, [status, target, activeFront])
 
-  // Con la primera página ya cargada, se preparan las fotos de las demás: primero las cercanas.
+  // Con la primera página ya cargada se preparan las tipografías que no usa, el doblez y las
+  // fotos de las demás páginas, primero las cercanas.
+  const [warmingUp, setWarmingUp] = useState(false)
+  const endWarmUp = useCallback(() => setWarmingUp(false), [])
   const first = useRef(index)
   useEffect(() => {
     let timer: number | undefined
@@ -193,7 +198,13 @@ export function PageTurner() {
       const distance = (route: (typeof routes)[number]) =>
         Math.abs(routes.indexOf(route) - Math.max(0, first.current))
       const pages = [...routes].sort((a, b) => distance(a) - distance(b)).map((route) => route.id)
-      timer = window.setTimeout(() => void preloadPhotos(pages), 300)
+      timer = window.setTimeout(() => {
+        const fonts = [...(document.fonts ?? [])].map((face) => face.load())
+        void Promise.allSettled(fonts).then(() => {
+          setWarmingUp(true)
+          return preloadPhotos(pages)
+        })
+      }, 300)
     }
     if (document.readyState === 'complete') start()
     else window.addEventListener('load', start, { once: true })
@@ -297,6 +308,9 @@ export function PageTurner() {
           {next && <PageCorner side="next" to={next.path} {...cornerDrag(1)} />}
         </nav>
       </div>
+
+      {/* Con movimiento reducido no hay doblez que preparar. */}
+      {warmingUp && status === 'idle' && !reducedMotion && <WarmUpFold onDone={endWarmUp} />}
 
       {/* Fuera del escenario: no gira con la hoja ni inicia gestos. */}
       <MusicButton />

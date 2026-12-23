@@ -1,3 +1,4 @@
+import { PencilCircle } from './PencilCircle'
 import { Link } from 'react-router'
 
 interface ArticleCardProps {
@@ -15,6 +16,7 @@ export function ArticleCard({ title, summary, link }: ArticleCardProps) {
       {link && (
         <Link className="font-typewriter text-sm underline" to={link.to}>
           {link.label}
+          <PencilCircle />
         </Link>
       )}
     </article>

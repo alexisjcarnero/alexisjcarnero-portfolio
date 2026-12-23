@@ -1,3 +1,4 @@
+import { PencilCircle } from '../components/newspaper/PencilCircle'
 import { Link } from 'react-router'
 import { CaseFile } from '../components/newspaper/CaseFile'
 import { Columns } from '../components/newspaper/Columns'
@@ -15,6 +16,7 @@ export default function Career() {
       <p className="mt-2 text-center">
         <Link className="font-typewriter text-sm underline" to="#proyectos">
           {career.projectsLink}
+          <PencilCircle />
         </Link>
       </p>
       <Rule variant="double" />

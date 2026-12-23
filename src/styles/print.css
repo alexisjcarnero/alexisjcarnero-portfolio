@@ -1,0 +1,75 @@
+/* Impresión: papel blanco y texto completo, sin decoración ni controles. */
+@media print {
+  :root {
+    --paper: #ffffff;
+    --paper-shade: #ffffff;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .noir-background,
+  .rain-layer,
+  .blinds,
+  .fold,
+  .warm-up,
+  .corners,
+  .sheet ~ .side,
+  .music-button,
+  .contact-form,
+  .skip-link,
+  .index-bar,
+  .stage::after {
+    display: none;
+  }
+
+  /* La hoja deja de ser una ventana con desplazamiento: se imprime entera. */
+  .stage,
+  .sheet,
+  .sheet__front {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+  }
+
+  .sheet .paper {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    -webkit-text-stroke: 0;
+  }
+
+  .paper > main {
+    padding-bottom: 1rem;
+  }
+
+  .paper figure,
+  .paper li,
+  .paper article {
+    break-inside: avoid;
+  }
+
+  .paper h1,
+  .paper h2,
+  .paper h3 {
+    break-after: avoid;
+  }
+
+  .paper figure img {
+    max-height: 9cm;
+    width: auto;
+    margin-inline: auto;
+  }
+
+  .cover {
+    max-width: 10cm;
+    margin-inline: auto;
+  }
+
+  /* Los navegadores no imprimen fondos: sin esto, la franja queda en blanco. */
+  .cover__banner {
+    print-color-adjust: exact;
+  }
+}

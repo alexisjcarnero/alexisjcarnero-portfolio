@@ -1,3 +1,4 @@
+import { PencilCircle } from './PencilCircle'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { getContent } from '../../content'
@@ -47,6 +48,7 @@ export function Masthead({ page }: { page?: PageKey }) {
                 aria-current={route.id === page ? 'page' : undefined}
               >
                 {titles[route.id]}
+                <PencilCircle />
               </Link>
             </li>
           ))}

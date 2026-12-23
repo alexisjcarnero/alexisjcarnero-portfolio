@@ -6,6 +6,7 @@ export const about: AboutContent = {
     'Su modus operandi consiste en desarrollar sitios y desplegarlos en producción de punta a punta, sin dejar cabos sueltos.',
     'Integra el equipo de investigación GISSIC (Universidad Tecnológica Nacional - Facultad Regional Córdoba), donde hace pentesting básico y participa en el desarrollo de herramientas.',
     'Está en el último año de Ingeniería en Sistemas de Información. Con el cursado terminado, allegados confirman que prepara su golpe final: presentar el Proyecto Final.',
+    'Según dicen, está dispuesto a seguir aprendiendo cosas nuevas y a mejorar en todo lo que hace: el maldito no se conforma.',
   ],
   mugshot: {
     alt: 'Retrato de Alexis Carnero',

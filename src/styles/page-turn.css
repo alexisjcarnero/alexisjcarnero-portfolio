@@ -194,6 +194,28 @@ main:focus {
   outline: none;
 }
 
+/* Doblez de preparación (WarmUpFold): se dibuja, pero no llega a notarse. */
+.warm-up {
+  position: fixed;
+  z-index: 8;
+  inset: 0;
+  overflow: clip;
+  opacity: 0.004;
+  pointer-events: none;
+}
+
+.warm-up__sheet {
+  position: absolute;
+  inset-block: 0;
+  left: max(0px, (100% - 1100px) / 2);
+  width: min(100%, 1100px);
+  background: var(--paper);
+}
+
+.warm-up__sheet > * {
+  opacity: var(--ink-opacity, 1);
+}
+
 /* Botón de música, redondo y flotante abajo a la derecha. Queda por encima de la
    esquina que pasa la hoja, para no taparla. */
 .music-button {

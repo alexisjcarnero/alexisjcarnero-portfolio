@@ -67,8 +67,8 @@
   position: fixed;
 }
 
-/* En columnas angostas de teléfono, justificar deja huecos entre las palabras. */
-@media (min-width: 48rem) {
+/* En las columnas angostas de teléfonos y tabletas, justificar deja huecos entre las palabras. */
+@media (min-width: 64rem) {
   .paper .grid p:not(.text-center, .italic),
   .paper .grid dd {
     text-align: justify;
@@ -106,9 +106,9 @@
   display: flex;
   align-items: center;
   min-height: 1.625rem;
-  padding-inline: clamp(0.125rem, 1vw, 0.5rem);
+  padding-inline: clamp(0.125rem, 0.8vw, 0.5rem);
   /* Las cinco secciones entran en una línea desde 320 px. */
-  font-size: clamp(0.6875rem, 3.5vw, 0.9375rem);
+  font-size: clamp(0.65rem, 3.3vw, 0.9375rem);
   white-space: nowrap;
 }
 
@@ -116,22 +116,6 @@
   .index-bar__link {
     font-size: 1rem;
     text-transform: uppercase;
-  }
-}
-
-/* Al pasar el mouse, la sección se entinta: letras de papel sobre negro. */
-@media (hover: hover) and (pointer: fine) {
-  .index-bar__link {
-    transition:
-      background-color 0.15s ease-out,
-      color 0.15s ease-out;
-  }
-
-  .index-bar__link:hover {
-    background: var(--ink);
-    color: var(--paper);
-    /* El trazo oscuro del papel afinaría las letras claras. */
-    -webkit-text-stroke: 0;
   }
 }
 
@@ -156,5 +140,110 @@
   /* El índice es más alto: la foto de tapa cede ese espacio. */
   .cover-layout {
     --touch-reserve: 20px;
+  }
+}
+
+/* Formulario de contacto. */
+.contact-form__field {
+  display: block;
+  width: 100%;
+  margin-top: 0.125rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--paper);
+  font: inherit;
+  color: var(--ink);
+  -webkit-text-stroke: 0;
+}
+
+textarea.contact-form__field {
+  resize: vertical;
+}
+
+.contact-form__field[aria-invalid='true'] {
+  border-width: 3px;
+}
+
+.contact-form__submit {
+  display: block;
+  margin: 0.75rem auto 0;
+  padding: 0.3rem 1.25rem;
+  font-size: 1rem;
+  border: 1px solid var(--rule);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-typewriter);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.contact-form__submit:disabled,
+.contact-form__field:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Campo trampa: fuera de la vista. */
+.contact-form__trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Círculo del detective: al señalar un enlace, un trazo de lápiz lo rodea de una punta a
+   la otra (PencilCircle). */
+.paper a:not(.corner) {
+  position: relative;
+  /* En negrita, para que se reconozcan como enlaces. */
+  font-weight: 700;
+}
+
+.pencil-circle {
+  position: absolute;
+  top: -0.25rem;
+  left: -0.625rem;
+  width: calc(100% + 1.25rem);
+  height: calc(100% + 0.5rem);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pencil-circle path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  /* pathLength vale 1: con este guion, correrlo 1 lo esconde entero. */
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.paper a:focus-visible > .pencil-circle path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .paper a:hover > .pencil-circle path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Al soltar, el trazo se retira antes de ocultarse: sin eso quedaría un punto. */
+  .pencil-circle path {
+    transition:
+      stroke-dashoffset 0.3s ease-in,
+      opacity 0s 0.3s;
+  }
+
+  .paper a:focus-visible > .pencil-circle path,
+  .paper a:hover > .pencil-circle path {
+    transition: stroke-dashoffset 0.6s ease-in-out;
   }
 }

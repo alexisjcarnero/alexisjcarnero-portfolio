@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from './App'
 import { getContent } from './content'
+import { SITE_TITLE } from './content/site'
 import { routes } from './routes'
 
 const { titles, ui, home, skills, contact } = getContent()
@@ -35,7 +36,7 @@ describe('rutas', () => {
     renderAt(path)
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(headlines[id])
-    expect(document.title).toContain(titles[id])
+    expect(document.title).toContain(id === 'home' ? SITE_TITLE : titles[id])
   })
 
   it('muestra "Edición agotada" en una ruta inexistente', () => {

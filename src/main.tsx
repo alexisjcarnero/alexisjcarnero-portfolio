@@ -13,6 +13,7 @@ import './styles/tokens.css'
 import './styles/page-turn.css'
 import './styles/noir.css'
 import './styles/paper.css'
+import './styles/print.css'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(

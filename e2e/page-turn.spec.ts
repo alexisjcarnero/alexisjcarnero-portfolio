@@ -195,15 +195,15 @@ test('el índice queda fijo arriba al desplazarse', async ({ page }) => {
   await settled(page, CONTACT)
 })
 
-test('la sección del índice se resalta al pasar el mouse', async ({ page }) => {
+test('un trazo rodea el enlace señalado, también en el índice', async ({ page }) => {
   await page.goto('/')
   const link = index(page, 'Trayectoria')
-  await expect(link).toHaveCSS('color', 'rgb(28, 28, 28)')
+  const offset = () => link.locator('path').evaluate((el) => getComputedStyle(el).strokeDashoffset)
+  await expect.poll(offset).toBe('1px')
   await link.hover()
-  await expect(link).toHaveCSS('background-color', 'rgb(28, 28, 28)')
-  await expect(link).toHaveCSS('color', 'rgb(235, 235, 235)')
+  await expect.poll(offset).toBe('0px')
   await page.mouse.move(0, 0)
-  await expect(link).toHaveCSS('color', 'rgb(28, 28, 28)')
+  await expect.poll(offset).toBe('1px')
 })
 
 test('el encabezado no cambia de alto cuando llegan las tipografías', async ({ page, browserName }) => {

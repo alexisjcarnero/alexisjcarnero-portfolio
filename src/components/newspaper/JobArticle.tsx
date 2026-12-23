@@ -1,3 +1,4 @@
+import { PencilCircle } from './PencilCircle'
 import { Link } from 'react-router'
 import type { Job } from '../../content/types'
 import { LinkList } from './LinkList'
@@ -17,6 +18,7 @@ export function JobArticle({ job }: { job: Job }) {
         <p className="mt-3">
           <Link className="underline" to={job.more.to}>
             {job.more.label}
+            <PencilCircle />
           </Link>
         </p>
       )}

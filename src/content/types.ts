@@ -131,7 +131,23 @@ export interface SkillsContent {
   groups: SkillGroup[]
 }
 
+export interface ContactFormContent {
+  title: string
+  labels: { name: string; email: string; subject: string; message: string }
+  errors: { required: string; email: string; tooLong: string }
+  submit: string
+  status: {
+    sending: string
+    sent: string
+    invalid: string
+    limit: string
+    error: string
+    unavailable: string
+  }
+}
+
 export interface ContactContent {
+  form: ContactFormContent
   title: string
   photo: Photo
   intro: string

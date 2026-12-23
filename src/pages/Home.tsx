@@ -1,3 +1,4 @@
+import { PencilCircle } from '../components/newspaper/PencilCircle'
 import { Link } from 'react-router'
 import { Blinds } from '../components/noir/Blinds'
 import { ArticleCard } from '../components/newspaper/ArticleCard'
@@ -32,6 +33,7 @@ export default function Home() {
             <p className="flex flex-wrap gap-x-6">
               <Link className="font-typewriter text-sm underline" to="/sobre-mi">
                 {home.aboutLink}
+                <PencilCircle />
               </Link>
               <a
                 className="font-typewriter text-sm underline"
@@ -39,6 +41,7 @@ export default function Home() {
                 download={home.cv.download}
               >
                 {home.cv.label}
+                <PencilCircle />
               </a>
             </p>
           </div>
