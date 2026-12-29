@@ -1,0 +1,12 @@
+# Cómo levantar el portfolio con Docker: docker compose up --build
+services:
+  web:
+    build:
+      context: .
+      args:
+        # Compose toma el valor del archivo .env (ver .env.example).
+        VITE_CONTACT_ENDPOINT: ${VITE_CONTACT_ENDPOINT:-}
+    ports:
+      # Solo accesible desde este equipo: http://localhost:3080
+      - "127.0.0.1:3080:80"
+    restart: unless-stopped

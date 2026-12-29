@@ -1,0 +1,21 @@
+# Lo que Docker no recibe al construir la imagen.
+node_modules
+dist
+.git
+.env*
+test-results
+playwright-report
+coverage
+
+# No hacen falta para compilar.
+README.md
+.gitignore
+.oxlintrc.json
+scripts
+Dockerfile
+.dockerignore
+compose.yaml
+
+# Por si aparecen más adelante.
+*.log
+.vscode
